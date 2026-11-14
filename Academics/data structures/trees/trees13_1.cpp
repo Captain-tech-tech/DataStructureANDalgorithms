@@ -440,6 +440,18 @@ unique_ptr<Node> postfixToTree(
 // 8. EVALUATE EXPRESSION TREE
 // ==========================================
 
+// Concept              Purpose
+// Recursion            Evaluates smaller subtrees
+// Leaf node            Contains a number or variable
+// Internal node        Contains an operator
+// stod()               Converts a string into a number
+// variables.find()     Searches for a variable
+// leftValue            Stores the left subtree result
+// rightValue           Stores the right subtree result
+// pow()                Performs exponentiation
+// Postorder traversal  Evaluates children before their parent
+
+
 double evaluateTree(
     const Node* root,
     const unordered_map<string, double>& variables) {
