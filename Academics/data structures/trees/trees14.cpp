@@ -221,7 +221,7 @@ private:
         prl->lchild = p;
 
 
-        // Update heights
+        // Update heights // new children heights are first updated and then new parent height
         UpdateHeight(pr);
         UpdateHeight(p);
         UpdateHeight(prl);
