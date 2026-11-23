@@ -5,222 +5,398 @@
 // RightChild(i)&=2i+1
 
 
-#include <iostream>
-#include "TreePrinter.hpp"
+// #include <iostream>
+// #include "TreePrinter.hpp"
+// using namespace std;
+
+// class MaxBinaryHeap
+// {
+// private:
+//     int *arr;
+//     int size;
+//     int capacity;
+
+//     bool isEmpty() { return (size == 0); }
+//     bool isFull() { return (size == capacity); }
+//     bool isValidIndex(int index) { return (index >= 0 && index < size); }
+
+//     int getParentIndex(int index);
+//     int getLeftChildIndex(int index);
+//     int getRightChildIndex(int index);
+//     int getLargerChildIndex(int leftChildIndex, int rightChildIndex);
+//     void swapValues(int *val1, int *val2);
+//     void heapifyUp(int index);
+//     void heapifyDown(int index);
+
+// public:
+//     MaxBinaryHeap();
+//     ~MaxBinaryHeap();
+//     void insert(int value);
+//     void removeMax();
+//     int getMax();
+//     int getSize();
+//     void display() { TreePrinter<int>::print(arr, size); }
+// };
+
+// int main()
+// {
+//     MaxBinaryHeap priorityQueue;
+
+//     priorityQueue.insert(10);
+//     priorityQueue.insert(20);
+//     priorityQueue.insert(30);
+//     priorityQueue.display();
+
+//     priorityQueue.removeMax();
+//     priorityQueue.display();
+
+//     cout << "Size: " << priorityQueue.getSize() << endl;
+// }
+
+// // Default constructor
+// MaxBinaryHeap::MaxBinaryHeap()
+// {
+//     capacity = 10;
+//     arr = new int[capacity];
+//     size = 0;
+// }
+
+// // Destructor
+// MaxBinaryHeap::~MaxBinaryHeap()
+// {
+//     delete[] arr;
+// }
+
+// // Insert an element at the end of the array and restore heap order
+// void MaxBinaryHeap::insert(int value)
+// {
+//     if (isFull())
+//     {
+//         cout << "Heap is full." << endl;
+//         return;
+//     }
+
+//     *(arr + size) = value;
+//     size++;
+
+//     heapifyUp(size - 1);
+// }
+
+// // Remove the root (maximum element) and restore heap order
+// void MaxBinaryHeap::removeMax()
+// {
+//     if (isEmpty())
+//     {
+//         cout << "Heap is empty." << endl;
+//         return;
+//     }
+
+//     swapValues(arr, arr + size - 1);
+
+//     size--;
+
+//     heapifyDown(0);
+// }
+
+// int MaxBinaryHeap::getParentIndex(int index)
+// {
+//     if (!isValidIndex(index) || index == 0)
+//     {
+//         return -1;
+//     }
+
+//     return (index - 1) / 2;
+// }
+
+// int MaxBinaryHeap::getLeftChildIndex(int index)
+// {
+//     int leftChildIndex = (2 * index) + 1;
+
+//     if (!isValidIndex(index) || !isValidIndex(leftChildIndex))
+//     {
+//         return -1;
+//     }
+
+//     return leftChildIndex;
+// }
+
+// int MaxBinaryHeap::getRightChildIndex(int index)
+// {
+//     int rightChildIndex = (2 * index) + 2;
+
+//     if (!isValidIndex(index) || !isValidIndex(rightChildIndex))
+//     {
+//         return -1;
+//     }
+
+//     return rightChildIndex;
+// }
+
+// int MaxBinaryHeap::getLargerChildIndex(int leftChildIndex, int rightChildIndex)
+// {
+//     // Only right child exists
+//     if (!isValidIndex(leftChildIndex))
+//     {
+//         return rightChildIndex;
+//     }
+
+//     // Only left child exists
+//     if (!isValidIndex(rightChildIndex))
+//     {
+//         return leftChildIndex;
+//     }
+
+//     int *leftChild = arr + leftChildIndex;
+//     int *rightChild = arr + rightChildIndex;
+
+//     return (*leftChild > *rightChild) ? leftChildIndex : rightChildIndex;
+// }
+
+// void MaxBinaryHeap::swapValues(int *val1, int *val2)
+// {
+//     int temp = *val1;
+//     *val1 = *val2;
+//     *val2 = temp;
+// }
+
+// void MaxBinaryHeap::heapifyUp(int index)
+// {
+//     int parentIndex = getParentIndex(index);
+
+//     if (!isValidIndex(index) || !isValidIndex(parentIndex))
+//     {
+//         return;
+//     }
+
+//     int *parent = arr + parentIndex;
+//     int *child = arr + index;
+
+//     if (*child > *parent)
+//     {
+//         swapValues(child, parent);
+//         heapifyUp(parentIndex);
+//     }
+// }
+
+// void MaxBinaryHeap::heapifyDown(int index)
+// {
+//     int leftChildIndex = getLeftChildIndex(index);
+//     int rightChildIndex = getRightChildIndex(index);
+
+//     if (!isValidIndex(index) || (!isValidIndex(leftChildIndex) && !isValidIndex(rightChildIndex)))
+//     {
+//         return;
+//     }
+
+//     int *parent = arr + index;
+
+//     int largerChildIndex = getLargerChildIndex(leftChildIndex, rightChildIndex);
+//     int *largerChild = arr + largerChildIndex;
+
+//     if (*parent < *largerChild)
+//     {
+//         swapValues(parent, largerChild);
+//         heapifyDown(largerChildIndex);
+//     }
+// }
+
+// // Return the maximum element at the root
+// int MaxBinaryHeap::getMax()
+// {
+//     if (isEmpty())
+//     {
+//         cout << "Heap is empty." << endl;
+//         return -1;
+//     }
+
+//     return *arr;
+// }
+
+// // Return the current number of elements
+// int MaxBinaryHeap::getSize()
+// {
+//     return size;
+// }
+
+
+
+
+
+
+#include<iostream>
+
 using namespace std;
 
-class MaxBinaryHeap
+class Heap
 {
-private:
-    int *arr;
-    int size;
-    int capacity;
+    private:
+        int *h;
+        int maxSize;    // capacity
+        int n;          // no of elements
+    public:
+        Heap(int *arr, int ms, int sz)
+        {
+            h = arr; //point to the array 
+            maxSize = ms; //maximum size
+            n = sz; //number of elements in the array           
+        }
 
-    bool isEmpty() { return (size == 0); }
-    bool isFull() { return (size == capacity); }
-    bool isValidIndex(int index) { return (index >= 0 && index < size); }
-
-    int getParentIndex(int index);
-    int getLeftChildIndex(int index);
-    int getRightChildIndex(int index);
-    int getLargerChildIndex(int leftChildIndex, int rightChildIndex);
-    void swapValues(int *val1, int *val2);
-    void heapifyUp(int index);
-    void heapifyDown(int index);
-
-public:
-    MaxBinaryHeap();
-    ~MaxBinaryHeap();
-    void insert(int value);
-    void removeMax();
-    int getMax();
-    int getSize();
-    void display() { TreePrinter<int>::print(arr, size); }
+        Heap(int ms)
+        {
+            maxSize = ms;
+            h = new int[maxSize+1];
+            n = 0;
+        }
+        void insert(int x);
+        void print();
+        int deleteMin();
+        int deleteMinH();
+        void heapify(int i);
+        void buildHeap();
 };
+
+void Heap::insert(int x)
+{
+    if(n == maxSize)
+    {
+        cout<<"Heap is full"<<endl;
+        return;
+    }
+
+    n++;
+    int i;
+    for (i = n; i > 1; i = i/2)
+    {
+        if (x >= h[i/2])
+            break;
+
+        h[i] = h[i/2]; 
+        // h[i/2] = x;    
+    }
+    h[i] = x;
+}
+
+void Heap::print()
+{
+    for (int i = 1; i <= n; i++)
+        cout<<h[i]<<"\t";
+    cout<<endl;
+}
+
+// This is the wrong method to delete min
+int Heap::deleteMin()
+{
+    if (n == 0) 
+    {
+        cout<<"Heap Empty..."<<endl;
+        return 0;
+    }
+    
+    int x = h[1];
+    int last = h[n];
+    n--;
+    int i, j;
+    for (i = 1, j = 2; j <= n; i = j, j *= 2) 
+    {
+        if (j < n)
+            if (h[j] > h[j+1]) 
+                j++;    // j points to the smaller child
+        
+        if (last <= h[j]) //final childs
+            break;
+        h[i] = h[j]; // move child up
+    }
+    h[i] = last;
+    return x;
+}
+
+int Heap::deleteMinH()
+{
+    int root = h[1]; 
+    h[1] = h[n]; //assign last element to first
+    n--;
+    heapify(1);
+    return root;
+}
+
+void Heap::heapify(int i) 
+{ 
+    int smallest = i; // Initialize smallest as root 
+    int l = 2 * i; // left = 2*i 
+    int r = 2 * i + 1; // right = 2*i + 1
+  
+    // If left child is larger than root 
+    if (l <= n && h[l] < h[smallest]) 
+        smallest = l; 
+  
+    // If right child is smaller than smallest so far 
+    if (r <= n && h[r] < h[smallest]) 
+        smallest = r; 
+  
+    // If smallest is not parent 
+    if (smallest != i) 
+    { 
+        swap(h[i], h[smallest]); 
+  
+        // Recursively heapify the affected sub-tree 
+        heapify(smallest); 
+    } 
+} 
+  
+// Function to build a Min-Heap from the given array 
+void Heap::buildHeap()
+{ 
+    // Index of last non-leaf node 
+    int startIdx = (n / 2); 
+  
+    // Perform reverse level order traversal 
+    // from last non-leaf node and heapify 
+    // each node 
+    for (int i = startIdx; i > 0; i--)
+        heapify(i); 
+}
 
 int main()
 {
-    MaxBinaryHeap priorityQueue;
+    // Heap h(15);
+    // h.insert(13);
+    // h.insert(16);
+    // h.insert(21);
+    // h.insert(14);
+    // h.insert(19);
+    // h.print();
+    // h.deleteMinH();
+    // h.print();
 
-    priorityQueue.insert(10);
-    priorityQueue.insert(20);
-    priorityQueue.insert(30);
-    priorityQueue.display();
+    // Heap h1(15);
+    // h1.insert(65);
+    // h1.insert(26);
+    // h1.insert(32);
+    // h1.insert(24);
+    // h1.insert(31);
+    // h1.insert(19);
+    // h1.insert(68);
+    // h1.insert(21);
+    // h1.insert(16);
+    // h1.insert(13);
+    // h1.insert(22);
+    // //h1.insert(35);
+    // h1.print();
+    // h1.deleteMinH();
+    // h1.print();
 
-    priorityQueue.removeMax();
-    priorityQueue.display();
-
-    cout << "Size: " << priorityQueue.getSize() << endl;
+    cout<<"------------------------------"<<endl;
+    int arr[] = {0, 65, 31, 32, 26, 21, 19, 68, 13, 24, 15, 14, 16, 5, 70, 12};
+    int arr_sz = sizeof(arr)/sizeof(int);
+    cout<<"Size of array: "<<arr_sz<<endl;
+    Heap h2(arr, arr_sz, arr_sz-1);
+    cout<<"Before heap: "<<endl;
+    h2.print();
+    h2.buildHeap();
+    cout<<"After Heap: "<<endl;
+    h2.print();
+    return 0;
 }
-
-// Default constructor
-MaxBinaryHeap::MaxBinaryHeap()
-{
-    capacity = 10;
-    arr = new int[capacity];
-    size = 0;
-}
-
-// Destructor
-MaxBinaryHeap::~MaxBinaryHeap()
-{
-    delete[] arr;
-}
-
-// Insert an element at the end of the array and restore heap order
-void MaxBinaryHeap::insert(int value)
-{
-    if (isFull())
-    {
-        cout << "Heap is full." << endl;
-        return;
-    }
-
-    *(arr + size) = value;
-    size++;
-
-    heapifyUp(size - 1);
-}
-
-// Remove the root (maximum element) and restore heap order
-void MaxBinaryHeap::removeMax()
-{
-    if (isEmpty())
-    {
-        cout << "Heap is empty." << endl;
-        return;
-    }
-
-    swapValues(arr, arr + size - 1);
-
-    size--;
-
-    heapifyDown(0);
-}
-
-int MaxBinaryHeap::getParentIndex(int index)
-{
-    if (!isValidIndex(index) || index == 0)
-    {
-        return -1;
-    }
-
-    return (index - 1) / 2;
-}
-
-int MaxBinaryHeap::getLeftChildIndex(int index)
-{
-    int leftChildIndex = (2 * index) + 1;
-
-    if (!isValidIndex(index) || !isValidIndex(leftChildIndex))
-    {
-        return -1;
-    }
-
-    return leftChildIndex;
-}
-
-int MaxBinaryHeap::getRightChildIndex(int index)
-{
-    int rightChildIndex = (2 * index) + 2;
-
-    if (!isValidIndex(index) || !isValidIndex(rightChildIndex))
-    {
-        return -1;
-    }
-
-    return rightChildIndex;
-}
-
-int MaxBinaryHeap::getLargerChildIndex(int leftChildIndex, int rightChildIndex)
-{
-    // Only right child exists
-    if (!isValidIndex(leftChildIndex))
-    {
-        return rightChildIndex;
-    }
-
-    // Only left child exists
-    if (!isValidIndex(rightChildIndex))
-    {
-        return leftChildIndex;
-    }
-
-    int *leftChild = arr + leftChildIndex;
-    int *rightChild = arr + rightChildIndex;
-
-    return (*leftChild > *rightChild) ? leftChildIndex : rightChildIndex;
-}
-
-void MaxBinaryHeap::swapValues(int *val1, int *val2)
-{
-    int temp = *val1;
-    *val1 = *val2;
-    *val2 = temp;
-}
-
-void MaxBinaryHeap::heapifyUp(int index)
-{
-    int parentIndex = getParentIndex(index);
-
-    if (!isValidIndex(index) || !isValidIndex(parentIndex))
-    {
-        return;
-    }
-
-    int *parent = arr + parentIndex;
-    int *child = arr + index;
-
-    if (*child > *parent)
-    {
-        swapValues(child, parent);
-        heapifyUp(parentIndex);
-    }
-}
-
-void MaxBinaryHeap::heapifyDown(int index)
-{
-    int leftChildIndex = getLeftChildIndex(index);
-    int rightChildIndex = getRightChildIndex(index);
-
-    if (!isValidIndex(index) || (!isValidIndex(leftChildIndex) && !isValidIndex(rightChildIndex)))
-    {
-        return;
-    }
-
-    int *parent = arr + index;
-
-    int largerChildIndex = getLargerChildIndex(leftChildIndex, rightChildIndex);
-    int *largerChild = arr + largerChildIndex;
-
-    if (*parent < *largerChild)
-    {
-        swapValues(parent, largerChild);
-        heapifyDown(largerChildIndex);
-    }
-}
-
-// Return the maximum element at the root
-int MaxBinaryHeap::getMax()
-{
-    if (isEmpty())
-    {
-        cout << "Heap is empty." << endl;
-        return -1;
-    }
-
-    return *arr;
-}
-
-// Return the current number of elements
-int MaxBinaryHeap::getSize()
-{
-    return size;
-}
-
-
-
-
 
 
 
