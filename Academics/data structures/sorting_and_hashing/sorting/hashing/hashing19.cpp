@@ -1,124 +1,308 @@
+#include <iostream>
+#include <string>
 
+using namespace std;
 
+class LinkedList
+{
+private:
+    struct Node
+    {
+        int key;
+        string value;
 
-// // chaining
-// #include <iostream>
-// using namespace std;
-// #define SIZE 10
+        Node *next;
+        Node(int k, string v) : key(k), value(v), next(nullptr) {}
+    };
 
-// // Node structure
-// struct Node
-// {
-//     int data;
-//     Node *next;
-// };
+    Node *head;
 
-// // Hash function
-// int hashFunction(int key)
-// {
-//     return key % SIZE;
-// }
+public:
+    LinkedList()
+    {
+        head = nullptr;
+    }
 
-// // Insert an element into the hash table
-// void Insert(Node *HT[], int key)
-// {
-//     int index = hashFunction(key);
+    ~LinkedList()
+    {
+        while (head)
+        {
+            Node *removalNode = head;
+            head = head->next;
+            delete removalNode;
+        }
+    }
 
-//     Node *newNode = new Node;
-//     newNode->data = key;
+    Node *getHead()
+    {
+        return head;
+    }
 
-//     // Insert at the beginning of the linked list
-//     newNode->next = HT[index];
-//     HT[index] = newNode;
-// }
+    // Insert an element at the head of the list without allowing duplicate keys
+    bool add(int key, string value)
+    {
+        Node *temp = head;
 
-// // Search for an element
-// Node *Search(Node *HT[], int key)
-// {
-//     int index = hashFunction(key);
-//     Node *temp = HT[index];
+        // Check whether the key already exists in the list
+        while (temp)
+        {
+            if (temp->key == key)
+            {
+                return false; // Duplicate key
+            }
 
-//     while (temp != nullptr)
-//     {
-//         if (temp->data == key)
-//             return temp;
+            temp = temp->next;
+        }
 
-//         temp = temp->next;
-//     }
+        Node *newNode = new Node(key, value);
 
-//     return nullptr;
-// }
+        // Prepend the new node to the existing list
+        newNode->next = head;
+        head = newNode;
 
-// // Display the hash table
-// void Display(Node *HT[])
-// {
-//     for (int i = 0; i < SIZE; i++)
-//     {
-//         cout << i << " -> ";
+        return true; // Success
+    }
 
-//         Node *temp = HT[i];
+    // Remove the node containing the specified key
+    bool remove(int key)
+    {
+        if (head == nullptr)
+        {
+            return false;
+        }
 
-//         while (temp != nullptr)
-//         {
-//             cout << temp->data << " -> ";
-//             temp = temp->next;
-//         }
+        Node *removalNode = nullptr;
 
-//         cout << "NULL" << endl;
-//     }
-// }
+        if (head->key == key)
+        {
+            removalNode = head;
+            head = head->next;
+        }
+        else
+        {
+            Node *temp = head;
 
-// // Main function
-// int main()
-// {
-//     Node *HT[SIZE];
+            while (temp->next)
+            {
+                if (temp->next->key == key)
+                {
+                    removalNode = temp->next;
+                    temp->next = removalNode->next;
+                    break;
+                }
 
-//     // Initialize hash table
-//     for (int i = 0; i < SIZE; i++)
-//     {
-//         HT[i] = nullptr;
-//     }
+                temp = temp->next;
+            }
+        }
 
-//     // Insert elements
-//     Insert(HT, 12);
-//     Insert(HT, 22);
-//     Insert(HT, 42);
+        // If no matching node was found, nothing is removed
+        if (removalNode == nullptr)
+        {
+            return false;
+        }
 
-//     // Display hash table
-//     cout << "Hash Table:" << endl;
-//     Display(HT);
+        // Free the memory occupied by the removed node
+        delete removalNode;
 
-//     // Search for 21
-//     Node *temp = Search(HT, 21);
+        return true;
+    }
 
-//     if (temp != nullptr)
-//         cout << "\nElement found: " << temp->data << endl;
-//     else
-//         cout << "\nElement 21 not found!" << endl;
+    // Return the value corresponding to the specified key
+    string get(int key)
+    {
+        if (head == nullptr)
+        {
+            return "";
+        }
 
-//     // Search for 22
-//     temp = Search(HT, 22);
+        Node *searchNode = head;
 
-//     if (temp != nullptr)
-//         cout << "Element found: " << temp->data << endl;
-//     else
-//         cout << "Element 22 not found!" << endl;
+        while (searchNode)
+        {
+            if (searchNode->key == key)
+            {
+                return searchNode->value;
+            }
 
-//     // Free allocated memory
-//     for (int i = 0; i < SIZE; i++)
-//     {
-//         Node *current = HT[i];
+            searchNode = searchNode->next;
+        }
 
-//         while (current != nullptr)
-//         {
-//             Node *nextNode = current->next;
-//             delete current;
-//             current = nextNode;
-//         }
-//     }
+        return ""; // Sentinel value to indicate not found
+    }
 
-//     return 0;
-// }
+    // Display all key-value pairs in the linked list
+    void display()
+    {
+        Node *temp = head;
+
+        cout << "[";
+        while (temp)
+        {
+            cout << "(" << temp->key << ", " << temp->value << ")";
+
+            if (temp->next)
+            {
+                cout << ", ";
+            }
+
+            temp = temp->next;
+        }
+        cout << "]";
+    }
+};
+
+class HashTable
+{
+private:
+    LinkedList *table;
+    int size;
+    int capacity;
+
+    bool isEmpty() { return (size == 0); }
+    bool isFull() { return (size == capacity); }
+
+    // Calculate a valid array index through hashing
+    int hash(int key) { return key % capacity; }
+
+public:
+    HashTable();
+    ~HashTable();
+    void insert(int key, string value);
+    void remove(int key);
+    string get(int key);
+    void display();
+};
+
+int main()
+{
+    HashTable hashmap;
+
+    hashmap.insert(500, "Ahmad");
+    hashmap.insert(52, "Basit");
+    hashmap.insert(273, "Ali");
+    hashmap.insert(77, "Muneeb");
+    hashmap.insert(102, "Noman");
+    hashmap.insert(123, "Omar");
+
+    // Collision insertions
+    hashmap.insert(49, "Usman");  // Collision at index 5
+    hashmap.insert(60, "Hamza");  // Collision at index 5
+    hashmap.insert(71, "Hassan"); // Collision at index 5
+    hashmap.insert(63, "Zain");   // Collision at index 8
+    hashmap.insert(74, "Saad");   // Collision at index 8
+
+    hashmap.display();
+
+    // Search example
+    string value = hashmap.get(60);
+
+    return 0;
+}
+
+HashTable::HashTable()
+{
+    capacity = 11; // Prime number
+
+    // Dynamically allocate an array of linked lists (buckets)
+    table = new LinkedList[capacity];
+
+    size = 0;
+}
+
+HashTable::~HashTable()
+{
+    // Deallocate the array of linked lists
+    // Each LinkedList destructor automatically clears its own nodes
+    delete[] table;
+}
+
+// Insert a key-value pair into the hash table
+void HashTable::insert(int key, string value)
+{
+    if (isFull())
+    {
+        cout << "Table is full." << endl;
+        return;
+    }
+
+    int hashedIndex = hash(key);
+
+    // Insert into the linked list at the calculated index
+    // If a collision occurs, the new node is prepended to that list
+    int success = (table + hashedIndex)->add(key, value);
+
+    if (success == false)
+    {
+        cout << "Duplicate keys not allowed." << endl;
+        return;
+    }
+
+    size++;
+}
+
+// Remove the key-value pair containing the specified key
+void HashTable::remove(int key)
+{
+    if (isEmpty())
+    {
+        cout << "Table is empty." << endl;
+        return;
+    }
+
+    int hashedIndex = hash(key);
+
+    int success = (table + hashedIndex)->remove(key);
+
+    if (success == false)
+    {
+        cout << "Given key does not exist." << endl;
+        return;
+    }
+
+    size--;
+}
+
+// Search for a key and return its value
+string HashTable::get(int key)
+{
+    if (isEmpty())
+    {
+        cout << "Table is empty." << endl;
+        return "";
+    }
+
+    int hashedIndex = hash(key);
+
+    string value = (table + hashedIndex)->get(key);
+
+    if (value == "")
+    {
+        cout << "Given key does not exist." << endl;
+    }
+
+    return value;
+}
+
+// Display all buckets with their linked lists
+void HashTable::display()
+{
+    cout << "[\n";
+
+    for (int i = 0; i < capacity; i++)
+    {
+        cout << i << ": ";
+        (table + i)->display();
+
+        if (i < capacity - 1)
+        {
+            cout << ",";
+        }
+
+        cout << endl;
+    }
+
+    cout << "]\n";
+}
 
 
 
@@ -324,115 +508,115 @@
 
 
 
-// double hashing
-#include <iostream>
+// // double hashing
+// #include <iostream>
 
-// M is the size of the hash table
-const int M = 11; 
+// // M is the size of the hash table
+// const int M = 11; 
 
-// R is a prime number smaller than M (used for the second hash function)
-const int R = 7;  
+// // R is a prime number smaller than M (used for the second hash function)
+// const int R = 7;  
 
-/**
- * Purpose: First Hash Function (h1)
- * Computes the base/initial index for a given key.
- */
-int h1(int key) {
-    return key % M;
-}
+// /**
+//  * Purpose: First Hash Function (h1)
+//  * Computes the base/initial index for a given key.
+//  */
+// int h1(int key) {
+//     return key % M;
+// }
 
-/**
- * Purpose: Second Hash Function (h2)
- * Computes the step size for probing when a collision happens.
- * It must never return 0, otherwise the probe would get stuck in an infinite loop.
- */
-int h2(int key) {
-    // Formula 1: h2(k) = 1 + (k % R)
-    return 1 + (key % R);
+// /**
+//  * Purpose: Second Hash Function (h2)
+//  * Computes the step size for probing when a collision happens.
+//  * It must never return 0, otherwise the probe would get stuck in an infinite loop.
+//  */
+// int h2(int key) {
+//     // Formula 1: h2(k) = 1 + (k % R)
+//     return 1 + (key % R);
 
-    // Formula 2: h2(k) = R - (key % R)
-    // To use Formula 2, uncomment the line below and comment out the line above:
-    // return R - (key % R);
-}
+//     // Formula 2: h2(k) = R - (key % R)
+//     // To use Formula 2, uncomment the line below and comment out the line above:
+//     // return R - (key % R);
+// }
 
-/**
- * Purpose: Double Hashing Probing 
- * Calculates the next available index step-by-step using the step size from h2(key).
- */
-int probe(int H[], int key) {
-    int index = h1(key);
-    int stepSize = h2(key);
-    int i = 0;
+// /**
+//  * Purpose: Double Hashing Probing 
+//  * Calculates the next available index step-by-step using the step size from h2(key).
+//  */
+// int probe(int H[], int key) {
+//     int index = h1(key);
+//     int stepSize = h2(key);
+//     int i = 0;
     
-    // Move forward by multiplying 'i' with the step size until an empty spot (0) is found
-    while (H[(index + i * stepSize) % M] != 0) {
-        i++;
-    }
+//     // Move forward by multiplying 'i' with the step size until an empty spot (0) is found
+//     while (H[(index + i * stepSize) % M] != 0) {
+//         i++;
+//     }
     
-    return (index + i * stepSize) % M;
-}
+//     return (index + i * stepSize) % M;
+// }
 
-/**
- * Purpose: Insert Key
- * Inserts a key into its primary index. If occupied, it resolves the 
- * collision by calculating a dynamic offset via double hashing.
- */
-void Insert(int H[], int key) {
-    int index = h1(key);
+// /**
+//  * Purpose: Insert Key
+//  * Inserts a key into its primary index. If occupied, it resolves the 
+//  * collision by calculating a dynamic offset via double hashing.
+//  */
+// void Insert(int H[], int key) {
+//     int index = h1(key);
     
-    // Check if a collision occurred (slot is not empty)
-    if (H[index] != 0) {
-        index = probe(H, key);
-    }
+//     // Check if a collision occurred (slot is not empty)
+//     if (H[index] != 0) {
+//         index = probe(H, key);
+//     }
     
-    // Place the key into the open index
-    H[index] = key;
-}
+//     // Place the key into the open index
+//     H[index] = key;
+// }
 
-/**
- * Purpose: Search Key
- * Finds the index of a key by calculating its base hash and tracking its location
- * step-by-step using the same step size multiplier from h2.
- */
-int Search(int H[], int key) {
-    int index = h1(key);
-    int stepSize = h2(key);
-    int i = 0;
+// /**
+//  * Purpose: Search Key
+//  * Finds the index of a key by calculating its base hash and tracking its location
+//  * step-by-step using the same step size multiplier from h2.
+//  */
+// int Search(int H[], int key) {
+//     int index = h1(key);
+//     int stepSize = h2(key);
+//     int i = 0;
     
-    // Step forward dynamically until the key is matched
-    while (H[(index + i * stepSize) % M] != key) {
-        i++;
-    }
+//     // Step forward dynamically until the key is matched
+//     while (H[(index + i * stepSize) % M] != key) {
+//         i++;
+//     }
     
-    return (index + i * stepSize) % M;
-}
+//     return (index + i * stepSize) % M;
+// }
 
-int main() {
-    // Initialize Hash Table (H) with all zeros representing empty spaces
-    int HT[M] = {0};
+// int main() {
+//     // Initialize Hash Table (H) with all zeros representing empty spaces
+//     int HT[M] = {0};
 
-    // Inserting values to demonstrate double hashing
-    Insert(HT, 5);   // h1(5) = 5%11 = 5
-    Insert(HT, 16);  // h1(16) = 16%11 = 5 -> Collision! 
-                     // h2(16) = 1 + (16%7) = 1 + 2 = 3 step size.
-                     // Next check: (5 + 1*3) % 11 = 8. Index 8 is free.
+//     // Inserting values to demonstrate double hashing
+//     Insert(HT, 5);   // h1(5) = 5%11 = 5
+//     Insert(HT, 16);  // h1(16) = 16%11 = 5 -> Collision! 
+//                      // h2(16) = 1 + (16%7) = 1 + 2 = 3 step size.
+//                      // Next check: (5 + 1*3) % 11 = 8. Index 8 is free.
                      
-    Insert(HT, 27);  // h1(27) = 27%11 = 5 -> Collision!
-                     // h2(27) = 1 + (27%7) = 1 + 6 = 7 step size.
-                     // Next check: (5 + 1*7) % 11 = 12 % 11 = 1. Index 1 is free.
+//     Insert(HT, 27);  // h1(27) = 27%11 = 5 -> Collision!
+//                      // h2(27) = 1 + (27%7) = 1 + 6 = 7 step size.
+//                      // Next check: (5 + 1*7) % 11 = 12 % 11 = 1. Index 1 is free.
 
-    // Displaying the contents of the Hash Table
-    std::cout << "Double Hashing Table contents (M=11, R=7):" << std::endl;
-    for (int i = 0; i < M; i++) {
-        std::cout << "Index " << i << " -> " << HT[i] << std::endl;
-    }
+//     // Displaying the contents of the Hash Table
+//     std::cout << "Double Hashing Table contents (M=11, R=7):" << std::endl;
+//     for (int i = 0; i < M; i++) {
+//         std::cout << "Index " << i << " -> " << HT[i] << std::endl;
+//     }
 
-    // Testing the Search function
-    int searchKey = 16;
-    std::cout << "\nSearching for key " << searchKey << "..." << std::endl;
-    std::cout << "Found at index: " << Search(HT, searchKey) << std::endl;
+//     // Testing the Search function
+//     int searchKey = 16;
+//     std::cout << "\nSearching for key " << searchKey << "..." << std::endl;
+//     std::cout << "Found at index: " << Search(HT, searchKey) << std::endl;
 
-    return 0;
-}
+//     return 0;
+// }
 
 
