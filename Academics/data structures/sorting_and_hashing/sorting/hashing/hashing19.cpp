@@ -177,6 +177,8 @@ public:
 
 int* findIndices(int* nums, int size, int target);
 
+double currencyConverter(double amount, string fromCurrency, string toCurrency);
+
 int main()
 {
     // HashTable hashmap;
@@ -207,6 +209,16 @@ int main()
         cout << "[" << *res1 << "," << *(res1 + 1) << "]" << endl; // [0,1]
         delete[] res1;
     }
+
+    double pkr = currencyConverter(100, "USD", "PKR");
+    cout << "100 USD in PKR = " << pkr << endl;
+
+    double gbp = currencyConverter(100000, "PKR", "GBP");
+    cout << "100000 PKR in GBP = " << gbp << endl;
+
+    double eur = currencyConverter(50, "USD", "EUR");
+    cout << "50 USD in EUR = " << eur << endl;
+
     return 0;
 }
 
@@ -235,6 +247,39 @@ int* findIndices(int *nums, int size, int target)
     }
 
     return arr;    // arr contains the indices of element which add up to target (Two Sum)
+}
+
+int encodeCurrency(string currency)
+{
+    int key = 0;
+    for (char ch : currency)
+    {
+        key = key * 31 + int(ch);
+    }
+    return key;
+}
+
+double currencyConverter(double amount, string fromCurrency, string toCurrency)
+{
+    HashTable rates;
+    rates.insert(encodeCurrency("PKR"), "1.00");
+    rates.insert(encodeCurrency("USD"), "277.20");
+    rates.insert(encodeCurrency("GBP"), "359.52");
+    rates.insert(encodeCurrency("EUR"), "300.26");
+
+    string fromstr = rates.get(encodeCurrency(fromCurrency));
+    string tostr = rates.get(encodeCurrency(toCurrency));
+
+    if(fromstr == "" || fromstr == "")
+    {
+        cout<<"unsupported currency symbol"<<endl;
+        return -1;
+    }
+
+    double fromrate = stod(fromstr);
+    double torate = stod(tostr);
+
+    return amount * (fromrate/torate);
 }
 
 HashTable::HashTable()
