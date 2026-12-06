@@ -398,7 +398,27 @@ int main()
     return 0;
 }
 
+// another way to implement buildHeap function
+// void MinBinaryHeap::buildHeap(int *values, int n)
+// {
+//     if (n > capacity)
+//     {
+//         delete[] arr;
+//         capacity = n;
+//         arr = new int[capacity];
+//     }
 
+//     for (int i = 0; i < n; i++)
+//     {
+//         *(arr + i) = *(values + i);
+//     }
+//     size = n;
+
+//     for (int i = (size / 2) - 1; i >= 0; i--)
+//     {
+//         heapifyDown(i);
+//     }
+// }
 
 
 
