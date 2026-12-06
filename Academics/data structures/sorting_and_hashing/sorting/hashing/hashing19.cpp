@@ -151,6 +151,7 @@ public:
     }
 };
 
+
 class HashTable
 {
 private:
@@ -174,30 +175,66 @@ public:
     void reHash();
 };
 
+int* findIndices(int* nums, int size, int target);
+
 int main()
+{
+    // HashTable hashmap;
+
+    // hashmap.insert(500, "Ahmad");
+    // hashmap.insert(52, "Basit");
+    // hashmap.insert(273, "Ali");
+    // hashmap.insert(77, "Muneeb");
+    // hashmap.insert(102, "Noman");
+    // hashmap.insert(123, "Omar");
+
+    // // Collision insertions
+    // hashmap.insert(49, "Usman");  // Collision at index 5
+    // hashmap.insert(60, "Hamza");  // Collision at index 5
+    // hashmap.insert(71, "Hassan"); // Collision at index 5
+    // hashmap.insert(63, "Zain");   // Collision at index 8
+    // hashmap.insert(74, "Saad");   // Collision at index 8
+
+    // hashmap.display();
+
+    // Search example
+    // string value = hashmap.get(60);
+
+    int nums1[] = {2, 7, 11, 15};
+    int* res1 = findIndices(nums1, 4, 9);
+    if (res1 != nullptr)
+    {
+        cout << "[" << *res1 << "," << *(res1 + 1) << "]" << endl; // [0,1]
+        delete[] res1;
+    }
+    return 0;
+}
+
+
+// a stand alone function
+int* findIndices(int *nums, int size, int target)
 {
     HashTable hashmap;
 
-    hashmap.insert(500, "Ahmad");
-    hashmap.insert(52, "Basit");
-    hashmap.insert(273, "Ali");
-    hashmap.insert(77, "Muneeb");
-    hashmap.insert(102, "Noman");
-    hashmap.insert(123, "Omar");
+    int *arr = new int[2];
+    *(arr+0) = -1;
+    *(arr+1) = -1;
+    for(int i=0;i<size;i++)
+    {
+        int first = *(nums+i);
+        int second = target - first;
 
-    // Collision insertions
-    hashmap.insert(49, "Usman");  // Collision at index 5
-    hashmap.insert(60, "Hamza");  // Collision at index 5
-    hashmap.insert(71, "Hassan"); // Collision at index 5
-    hashmap.insert(63, "Zain");   // Collision at index 8
-    hashmap.insert(74, "Saad");   // Collision at index 8
+        string found = hashmap.get(second);
+        if(found != "")
+        {
+            *(arr+0) = i;
+            *(arr+1) = stoi(found);
+            break;
+        }
+        hashmap.insert(first, to_string(i));
+    }
 
-    hashmap.display();
-
-    // Search example
-    string value = hashmap.get(60);
-
-    return 0;
+    return arr;    // arr contains the indices of element which add up to target (Two Sum)
 }
 
 HashTable::HashTable()
