@@ -5,7 +5,7 @@ using namespace std;
 
 class LinkedList
 {
-private:
+public:
     struct Node
     {
         int key;
@@ -14,7 +14,7 @@ private:
         Node *next;
         Node(int k, string v) : key(k), value(v), next(nullptr) {}
     };
-
+private:
     Node *head;
 
 public:
@@ -171,6 +171,7 @@ public:
     void remove(int key);
     string get(int key);
     void display();
+    void reHash();
 };
 
 int main()
@@ -216,9 +217,53 @@ HashTable::~HashTable()
     delete[] table;
 }
 
+void HashTable::reHash()
+{
+    int newcapacity = 2*capacity;
+
+        int flag = 1;
+        while(flag)  // this prime logic needs a little improvement
+        {
+            for(int i=2;i<newcapacity;i++)
+            {
+                if(newcapacity%i == 0)
+                {
+                    newcapacity++;
+                    flag = 1;
+                    break;
+                }
+                else
+                {
+                    flag = 0;
+                }
+            }
+        }
+
+        LinkedList *newTable = new LinkedList[newcapacity];
+
+        for(int i=0;i<capacity;i++)
+        {
+            LinkedList::Node *curr = (table+i)->getHead();
+            while(curr)
+            {
+                int newindex = curr->key % newcapacity;
+                (newTable+newindex)->add(curr->key, curr->value);
+                curr = curr->next;
+            }
+        }
+
+        delete[] table;
+        table = newTable;
+        capacity = newcapacity;
+}
 // Insert a key-value pair into the hash table
 void HashTable::insert(int key, string value)
 {
+    float loadfactor = float(size)/float(capacity);
+    if(loadfactor>0.7)
+    {
+        reHash();
+    }
     if (isFull())
     {
         cout << "Table is full." << endl;
